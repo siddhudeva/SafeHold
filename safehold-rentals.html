@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Safehold Rentals</title>
+<meta name="claude:search" content="Safehold Rentals is a prototype rental marketplace for flats, rooms and houses in Indian cities. Visitors see how a security deposit is held and released, try a deposit calculator, and filter verified listings by type and budget. Similar to a safer take on NoBroker or Housing.com style rental sites.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--surface:#fff;--ink:#12243a;--muted:#55677a;--line:#d5e0de;--teal:#0d6e68;--teal-ink:#fff;--hold:#b9791a;--holdbg:#fbf1dc;--ok:#1d7a46;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1a24;--surface:#15273a;--ink:#e8f0f4;--muted:#9bb0bf;--line:#27415a;--teal:#4cc3b9;--teal-ink:#06201e;--hold:#f0b45a;--holdbg:#3a2e17;--ok:#6fd49a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1a24;--surface:#15273a;--ink:#e8f0f4;--muted:#9bb0bf;--line:#27415a;--teal:#4cc3b9;--teal-ink:#06201e;--hold:#f0b45a;--holdbg:#3a2e17;--ok:#6fd49a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+.logo{font-weight:800;font-size:1.25rem;letter-spacing:-.02em}
+nav a{color:var(--muted);text-decoration:none;margin-left:20px}
+nav a:hover,nav a:focus-visible{color:var(--ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:16px 0 44px}
+@media (min-width:860px){.hero{grid-template-columns:1fr 1.05fr;align-items:center}}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;letter-spacing:-.03em;margin:0 0 14px;font-weight:800}
+.lead{color:var(--muted);max-width:46ch;margin:0 0 18px}
+.pills{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:0;list-style:none}
+.pills li{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:.88rem}
+.calc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px}
+.calc h2{margin:0 0 14px;font-size:1.15rem}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:14px 0 4px}
+.row label{font-weight:600}
+.val{font-variant-numeric:tabular-nums;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.months{display:flex;gap:6px;margin-top:6px}
+.months button{flex:1;padding:8px 0;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;font:inherit;cursor:pointer}
+.months button[aria-pressed=true]{background:var(--teal);color:var(--teal-ink);border-color:var(--teal);font-weight:600}
+.ledger{margin:18px 0 0;padding:0;list-style:none;border-left:3px solid var(--line)}
+.ledger li{padding:2px 0 12px 14px;position:relative}
+.ledger li::before{content:"";position:absolute;left:-8px;top:7px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid var(--line)}
+.ledger li.hold::before{border-color:var(--hold);background:var(--holdbg)}
+.ledger li.done::before{border-color:var(--ok)}
+.ledger b{display:block}
+.ledger span{color:var(--muted);font-size:.92rem}
+.amt{font-weight:800;font-size:1.6rem;letter-spacing:-.02em}
+h2.sec{font-size:1.5rem;margin:12px 0 14px;letter-spacing:-.02em}
+.filters{display:flex;flex-wrap:wrap;gap:14px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.filters label{display:flex;flex-direction:column;font-size:.9rem;color:var(--muted);gap:4px}
+select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.ph{height:96px;display:flex;align-items:flex-end;padding:10px 14px;font-weight:600;color:#fff}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.body h3{margin:0;font-size:1.05rem}
+.meta{color:var(--muted);font-size:.92rem}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.b{font-size:.8rem;padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.b.v{color:var(--ok);border-color:var(--ok)}
+.b.p{color:var(--muted);border-style:dashed}
+.price{font-weight:800;font-size:1.2rem}
+.price small{font-weight:400;color:var(--muted)}
+.btn{margin-top:auto;padding:10px;border-radius:8px;border:0;background:var(--teal);color:var(--teal-ink);font:inherit;font-weight:600;cursor:pointer}
+.btn[disabled]{background:var(--holdbg);color:var(--hold);cursor:default}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}
+.trust{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:44px 0}
+.trust div{border-top:3px solid var(--teal);padding-top:10px}
+.trust h3{margin:0 0 4px}
+.trust p{margin:0;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--muted);font-size:.9rem}
+@media (prefers-reduced-motion:no-preference){.ledger li{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">Safehold</div><nav><a href="#listings">Listings</a><a href="#trust">How we protect you</a></nav></header>
+
+<section class="hero">
+<div>
+<h1>Pay your deposit knowing exactly where it is.</h1>
+<p class="lead">Every Safehold deposit is tracked from payment to move-out. Owners and tenants see the same ledger, so nobody has to chase anyone for money back.</p>
+<ul class="pills"><li>Verified owners</li><li>Digital rental agreement</li><li>Deposit held, not handed over</li></ul>
+</div>
+<div class="calc" aria-labelledby="ct">
+<h2 id="ct">See where your deposit goes</h2>
+<div class="row"><label for="rent">Monthly rent</label><span class="val" id="rentv"></span></div>
+<input type="range" id="rent" min="3000" max="80000" step="500" value="22000">
+<div class="row"><span class="label" id="ml">Deposit months</span></div>
+<div class="months" role="group" aria-labelledby="ml" id="months"></div>
+<div class="row"><span>Pay now</span><span class="amt" id="total"></span></div>
+<span class="meta" id="split"></span>
+<ol class="ledger">
+<li class="done"><b>You pay</b><span>Rent plus deposit, through a licensed payment partner.</span></li>
+<li class="hold"><b>Deposit is held: <span class="val" id="held" style="color:var(--hold)"></span></b><span>The owner can’t spend it while you live there.</span></li>
+<li class="done"><b>Move-out check</b><span>Both sides confirm the condition with photos.</span></li>
+<li class="done"><b>Released</b><span>Back to you, minus any agreed, documented deductions.</span></li>
+</ol>
+</div>
+</section>
+
+<section id="listings">
+<h2 class="sec">Verified places to rent</h2>
+<div class="filters">
+<label>Type<select id="type"><option value="all">All types</option><option>Flat</option><option>Room</option><option>House</option></select></label>
+<label>City<select id="city"><option value="all">All cities</option><option>Hyderabad</option><option>Bengaluru</option><option>Pune</option></select></label>
+<label>Max rent<select id="max"><option value="999999">Any</option><option value="10000">Up to ₹10,000</option><option value="20000">Up to ₹20,000</option><option value="35000">Up to ₹35,000</option></select></label>
+<label class="chk"><input type="checkbox" id="ver" checked> Verified owners only</label>
+</div>
+<div class="grid" id="grid" aria-live="polite"></div>
+<p class="meta">These are sample listings for the prototype.</p>
+</section>
+
+<section class="trust" id="trust">
+<div><h3>Owners are checked</h3><p>Identity and property ownership are verified before a listing shows the Verified badge.</p></div>
+<div><h3>Deposits are protected</h3><p>Money sits with a regulated payment partner, never in the owner’s pocket or ours.</p></div>
+<div><h3>Agreements are on record</h3><p>Terms, rent, notice period and deductions are signed digitally and stored for both sides.</p></div>
+<div><h3>Your data stays yours</h3><p>Encrypted connections, no Aadhaar numbers stored, and you can delete your account.</p></div>
+</section>
+
+<footer>Prototype for demonstration. Payment holding and identity checks will run through licensed partners before any real money moves.</footer>
+</div>
+
+<script>
+var L=[
+{t:"2BHK flat near Kondapur",c:"Hyderabad",y:"Flat",r:24000,d:2,v:true,k:"#0d6e68"},
+{t:"Single room, Kukatpally",c:"Hyderabad",y:"Room",r:7500,d:2,v:true,k:"#2f5d8a"},
+{t:"3BHK independent house",c:"Pune",y:"House",r:38000,d:3,v:true,k:"#7a4e8a"},
+{t:"1BHK flat, Indiranagar",c:"Bengaluru",y:"Flat",r:28000,d:3,v:false,k:"#8a5a2f"},
+{t:"Furnished room, Gachibowli",c:"Hyderabad",y:"Room",r:11500,d:2,v:true,k:"#3f7a4e"},
+{t:"2BHK flat, Wakad",c:"Pune",y:"Flat",r:19000,d:2,v:false,k:"#a04a4a"}
+];
+var inr=function(n){return "₹"+Number(n).toLocaleString("en-IN")};
+var mo=2,rent=22000;
+function calc(){
+ var dep=rent*mo;
+ document.getElementById("rentv").textContent=inr(rent);
+ document.getElementById("total").textContent=inr(rent+dep);
+ document.getElementById("split").textContent="First month "+inr(rent)+" plus deposit "+inr(dep);
+ document.getElementById("held").textContent=inr(dep);
+}
+var mw=document.getElementById("months");
+[1,2,3,4,6].forEach(function(n){
+ var b=document.createElement("button");b.type="button";b.textContent=n;
+ b.setAttribute("aria-pressed",n===mo);b.setAttribute("aria-label",n+(n===1?" month":" months")+" deposit");
+ b.onclick=function(){mo=n;[].forEach.call(mw.children,function(x){x.setAttribute("aria-pressed",x===b)});calc()};
+ mw.appendChild(b);
+});
+document.getElementById("rent").oninput=function(e){rent=+e.target.value;calc()};
+calc();
+var sent={};
+function draw(){
+ var ty=document.getElementById("type").value,ci=document.getElementById("city").value,
+ mx=+document.getElementById("max").value,vo=document.getElementById("ver").checked,g=document.getElementById("grid");
+ var f=L.filter(function(x){return (ty==="all"||x.y===ty)&&(ci==="all"||x.c===ci)&&x.r<=mx&&(!vo||x.v)});
+ g.innerHTML="";
+ if(!f.length){g.innerHTML='<div class="empty">No places match. Raise the maximum rent or untick “Verified owners only”.</div>';return}
+ f.forEach(function(x,i){
+  var d=document.createElement("article");d.className="card";
+  d.innerHTML='<div class="ph" style="background:'+x.k+'">'+x.y+' in '+x.c+'</div><div class="body"><h3>'+x.t+'</h3>'+
+  '<div class="badges">'+(x.v?'<span class="b v">Verified owner</span>':'<span class="b p">Verification pending</span>')+'<span class="b">Deposit '+x.d+' months</span></div>'+
+  '<div class="price">'+inr(x.r)+' <small>per month</small></div>'+
+  '<div class="meta">Deposit held: '+inr(x.r*x.d)+'</div><button class="btn" type="button">Request a visit</button></div>';
+  var b=d.querySelector("button");
+  if(sent[x.t]){b.disabled=true;b.textContent="Visit requested"}
+  b.onclick=function(){sent[x.t]=1;b.disabled=true;b.textContent="Visit requested"};
+  g.appendChild(d);
+ });
+}
+["type","city","max","ver"].forEach(function(id){document.getElementById(id).onchange=draw});
+draw();
+</script>
+</body>
+</html>
