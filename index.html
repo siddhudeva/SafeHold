@@ -70,12 +70,17 @@ select{font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--li
 .trust h3{margin:0 0 4px}
 .trust p{margin:0;color:var(--muted)}
 footer{border-top:1px solid var(--line);padding:20px 0 28px;color:var(--muted);font-size:.9rem}
+.welcome{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--teal);border-radius:10px;padding:10px 14px;margin-bottom:8px}
+.welcome[hidden]{display:none}
+.tag{font-size:.8rem;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
 @media (prefers-reduced-motion:no-preference){.ledger li{transition:opacity .2s}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header><div class="logo">Safehold</div><nav><a href="#listings">Listings</a><a href="#trust">How we protect you</a></nav></header>
+<header><div class="logo">Safehold</div><nav><a href="#listings">Listings</a><a href="#trust">How we protect you</a><a href="login.html" id="authlink">Sign in</a></nav></header>
+<div class="welcome" id="welcome" role="status" hidden></div>
 
 <section class="hero">
 <div>
@@ -164,12 +169,33 @@ function draw(){
   '<div class="meta">Deposit held: '+inr(x.r*x.d)+'</div><button class="btn" type="button">Request a visit</button></div>';
   var b=d.querySelector("button");
   if(sent[x.t]){b.disabled=true;b.textContent="Visit requested"}
-  b.onclick=function(){sent[x.t]=1;b.disabled=true;b.textContent="Visit requested"};
+  b.onclick=async function(){var A=window.SafeholdAuth;if(A&&A.configured){var s=await A.requireLogin();if(!s)return}sent[x.t]=1;b.disabled=true;b.textContent="Visit requested"};
   g.appendChild(d);
  });
 }
 ["type","city","max","ver"].forEach(function(id){document.getElementById(id).onchange=draw});
 draw();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+(async function(){
+  var A=window.SafeholdAuth; if(!A||!A.configured) return;
+  await A.nav(document.getElementById("authlink"));      // header link: Sign in / Sign out (Name)
+  var s=await A.session(); if(!s) return;
+  var p=await A.profile();                                // second server call: database
+  var meta=s.user.user_metadata||{};
+  var name=(p&&p.full_name)||meta.full_name||s.user.email;
+  var role=p?p.role:"tenant";
+  var w=document.getElementById("welcome");
+  function add(tag,text,cls){var e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;w.appendChild(e)}
+  add("strong","Signed in as "+name);
+  add("span",role==="owner"?"Owner account":"Tenant account","tag");
+  if(role==="owner") add("span",p&&p.verified?"Verified owner":"Verification pending",p&&p.verified?"tag ok":"tag");
+  add("span",s.user.email,"tag");
+  w.hidden=false;
+})();
 </script>
 </body>
 </html>

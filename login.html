@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sign in | Safehold</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f6f5;--surface:#fff;--ink:#12243a;--muted:#55677a;--line:#d5e0de;--teal:#0d6e68;--teal-ink:#fff;--err:#b3261e;--ok:#1d7a46;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1a24;--surface:#15273a;--ink:#e8f0f4;--muted:#9bb0bf;--line:#27415a;--teal:#4cc3b9;--teal-ink:#06201e;--err:#ff8a80;--ok:#6fd49a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1a24;--surface:#15273a;--ink:#e8f0f4;--muted:#9bb0bf;--line:#27415a;--teal:#4cc3b9;--teal-ink:#06201e;--err:#ff8a80;--ok:#6fd49a}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--bg);color:var(--ink);font:16px/1.5 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:20px}
+.box{width:100%;max-width:400px}
+.logo{display:block;font-weight:800;font-size:1.3rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none;margin-bottom:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px}
+h1{font-size:1.5rem;letter-spacing:-.02em;margin:0 0 16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:10px;margin-bottom:18px}
+.tabs button{padding:8px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 0 0 1px var(--line)}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+.f label,.f legend{font-weight:600;font-size:.92rem;padding:0}
+input[type=text],input[type=email],input[type=password]{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+fieldset.f{border:0;margin:0 0 14px;padding:0}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}
+.roles label{display:flex;gap:8px;align-items:center;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:9px 10px;cursor:pointer}
+.hint{color:var(--muted);font-size:.85rem}
+.row{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;margin:-4px 0 14px}
+.link{background:none;border:0;padding:0;color:var(--teal);font:inherit;cursor:pointer;text-decoration:underline}
+.go{width:100%;padding:12px;border:0;border-radius:8px;background:var(--teal);color:var(--teal-ink);font:inherit;font-weight:600;cursor:pointer}
+.go[disabled]{opacity:.6;cursor:wait}
+.msg{min-height:1.4em;margin:0 0 12px;font-size:.92rem}
+.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.back{text-align:center;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="box">
+<a class="logo" href="index.html">Safehold</a>
+<div class="card">
+<h1 id="title">Welcome back</h1>
+<div class="tabs" id="tabs" role="tablist">
+<button type="button" role="tab" id="t-signin" aria-selected="true">Sign in</button>
+<button type="button" role="tab" id="t-signup" aria-selected="false">Create account</button>
+</div>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<form id="form" novalidate>
+<div class="f" id="f-name" hidden><label for="name">Full name</label><input id="name" type="text" autocomplete="name" maxlength="80"></div>
+<fieldset class="f" id="f-role" hidden><legend>I want to</legend>
+<div class="roles">
+<label><input type="radio" name="role" value="tenant" checked> Rent a place</label>
+<label><input type="radio" name="role" value="owner"> List a place</label>
+</div>
+<span class="hint">Owners are marked Verified only after an identity check.</span></fieldset>
+<div class="f" id="f-email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" required></div>
+<div class="f" id="f-pass"><label for="pass">Password</label><input id="pass" type="password" autocomplete="current-password" required>
+<span class="hint" id="passhint" hidden>At least 8 characters, with a letter and a number.</span></div>
+<div class="row"><label><input type="checkbox" id="show"> Show password</label><button type="button" class="link" id="forgot">Forgot password?</button></div>
+<button class="go" id="go" type="submit">Sign in</button>
+</form>
+</div>
+<p class="back" id="back" hidden><button type="button" class="link" id="backbtn">Back to sign in</button></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+var A = window.SafeholdAuth, mode = "signin";
+var $ = function (id) { return document.getElementById(id); };
+var TITLES = { signin: ["Welcome back", "Sign in"], signup: ["Create your account", "Create account"], forgot: ["Reset your password", "Send reset link"], reset: ["Choose a new password", "Update password"] };
+
+function say(t, kind) { $("msg").textContent = t; $("msg").className = "msg " + (kind || ""); }
+function nextUrl() {
+  var n = new URLSearchParams(location.search).get("next") || "";
+  return /^[a-z0-9_-]+\.html$/i.test(n) ? n : "index.html";   // same-site pages only
+}
+function busy(b) { $("go").disabled = b; }
+
+function setMode(m) {
+  mode = m; say("");
+  $("title").textContent = TITLES[m][0];
+  $("go").textContent = TITLES[m][1];
+  $("tabs").hidden = m === "forgot" || m === "reset";
+  $("back").hidden = m !== "forgot";
+  $("f-name").hidden = $("f-role").hidden = m !== "signup";
+  $("f-email").hidden = m === "reset";
+  $("f-pass").hidden = m === "forgot";
+  $("forgot").hidden = m !== "signin";
+  $("passhint").hidden = !(m === "signup" || m === "reset");
+  $("pass").autocomplete = m === "signin" ? "current-password" : "new-password";
+  $("t-signin").setAttribute("aria-selected", m === "signin");
+  $("t-signup").setAttribute("aria-selected", m === "signup");
+}
+$("t-signin").onclick = function () { setMode("signin"); };
+$("t-signup").onclick = function () { setMode("signup"); };
+$("forgot").onclick = function () { setMode("forgot"); };
+$("backbtn").onclick = function () { setMode("signin"); };
+$("show").onchange = function () { $("pass").type = this.checked ? "text" : "password"; };
+
+$("form").onsubmit = async function (e) {
+  e.preventDefault();
+  if (!A.configured) { say("Add your Supabase URL and anon key in config.js first.", "err"); return; }
+  var email = $("email").value.trim(), pass = $("pass").value;
+  if (mode !== "reset" && !/^\S+@\S+\.\S+$/.test(email)) { say("Enter a valid email address.", "err"); return; }
+  if (mode === "signup" && !$("name").value.trim()) { say("Enter your full name.", "err"); return; }
+  if ((mode === "signup" || mode === "reset") && !(pass.length >= 8 && /[A-Za-z]/.test(pass) && /\d/.test(pass))) {
+    say("Use at least 8 characters, with a letter and a number.", "err"); return;
+  }
+  if (mode === "signin" && !pass) { say("Enter your password.", "err"); return; }
+  busy(true);
+  try {
+    if (mode === "signin") {
+      var r = await A.signIn(email, pass);
+      if (r.error) say("Email or password is incorrect.", "err");   // same message for both, on purpose
+      else location.href = nextUrl();
+    } else if (mode === "signup") {
+      var role = document.querySelector("input[name=role]:checked").value;
+      var s = await A.signUp(email, pass, $("name").value.trim(), role);
+      if (s.error) say("We couldn’t create that account. Try a different email or a stronger password.", "err");
+      else if (s.data.session) location.href = nextUrl();
+      else say("Check your email for a confirmation link, then sign in.", "ok");
+    } else if (mode === "forgot") {
+      await A.reset(email);
+      say("If that email has an account, a reset link is on its way.", "ok");   // never reveals who is registered
+    } else if (mode === "reset") {
+      var u = await A.updatePassword(pass);
+      if (u.error) say("We couldn’t update the password. The link may have expired. Request a new one.", "err");
+      else { say("Password updated. Taking you in…", "ok"); setTimeout(function () { location.href = nextUrl(); }, 1200); }
+    }
+  } catch (x) { say("Something went wrong. Please try again.", "err"); }
+  busy(false);
+};
+
+(async function init() {
+  if (!A.configured) { say("Setup needed: add your Supabase URL and anon key in config.js.", "err"); return; }
+  var recovering = /type=recovery/.test(location.hash);
+  A.client.auth.onAuthStateChange(function (ev) { if (ev === "PASSWORD_RECOVERY") setMode("reset"); });
+  if (recovering) { setMode("reset"); return; }
+  var s = await A.session();
+  if (s) location.href = nextUrl();
+})();
+</script>
+</body>
+</html>
